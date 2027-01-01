@@ -1,13 +1,11 @@
+import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       // Resolves WGSL imports at build time and emits a ShaderSource module.
-      "*.wgsl": {
-        loaders: ["@vgpu/wgsl/loader-webpack"],
-        as: "*.js",
-      },
+      "*.wgsl": wgslTurbopackRule(),
     },
   },
   async redirects() {
