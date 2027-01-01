@@ -3,38 +3,29 @@ name: CI
 on:
   push:
     branches:
-      - "**"
-  pull_request:
-    branches:
       - main
+  pull_request:
 
 permissions:
   contents: read
 
-# Superseded runs on a branch or PR are cancelled; every commit on main finishes.
+# Superseded runs on a PR are cancelled; every commit on main finishes.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Vercel builds every push, so this doesn't. The name stays: main's branch protection requires `build`.
   build:
-    # Same-repo branches are covered by `push`; `pull_request` only adds fork
-    # PRs, so each commit gets one run instead of a push run plus a cancelled PR run.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Versions come from package.json (`packageManager` and `engines.node`).
+      # The version comes from package.json's `packageManager`.
       - name: Install bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - name: Use Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -47,6 +38,3 @@ jobs:
 
       - name: Test
         run: bun test
-
-      - name: Build project
-        run: bun run build

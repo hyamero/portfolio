@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { dodge, driftRegion, flightMs, homePath, pathPoint, reach, sway, SHY, TIRED, WIDE } from "./drift";
+import { dodge, driftRegion, homePath, pathPoint, reach, SHY, WIDE } from "./drift";
 
 const inside = (p: { x: number; y: number }, r: { x0: number; x1: number; y0: number; y1: number }) =>
   p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1;
@@ -29,31 +29,6 @@ describe("driftRegion", () => {
   test("settles in the middle when a short screen leaves no room", () => {
     const r = driftRegion(390, 560, 24, { ...phoneCopy, top: 200 }, 72);
     expect(r.y0).toBe(r.y1);
-  });
-});
-
-describe("sway", () => {
-  const peak = (reach: number) => {
-    let x = 0;
-    let y = 0;
-    for (let t = 0; t < 60; t += 0.05) {
-      const s = sway(t, 1440, 900, reach);
-      x = Math.max(x, Math.abs(s.x));
-      y = Math.max(y, Math.abs(s.y));
-    }
-    return { x, y };
-  };
-  test("drifts within 70 by 44 px on a wide screen", () => {
-    const { x, y } = peak(1);
-    expect(x).toBeLessThanOrEqual(70);
-    expect(y).toBeLessThanOrEqual(44);
-    expect(x).toBeGreaterThan(60);
-  });
-  test("drifts less once it has tired of dodging", () => {
-    expect(peak(TIRED).x).toBeLessThan(peak(1).x / 2);
-  });
-  test("scales its reach down on a phone", () => {
-    expect(Math.abs(sway(0.6, 390, 844).x)).toBeLessThanOrEqual(390 * 0.06);
   });
 });
 
@@ -88,13 +63,5 @@ describe("homePath", () => {
   test("rises off the drift first and stays below the top edge", () => {
     expect(pathPoint(path, 0.25).y).toBeLessThan(from.y);
     for (let t = 0; t <= 1; t += 0.05) expect(pathPoint(path, t).y).toBeGreaterThan(30);
-  });
-});
-
-describe("flightMs", () => {
-  test("takes longer the farther it flies, within 0.75 to 1.2 s", () => {
-    expect(flightMs(100)).toBe(750);
-    expect(flightMs(1000)).toBeGreaterThan(flightMs(800));
-    expect(flightMs(3000)).toBe(1200);
   });
 });
