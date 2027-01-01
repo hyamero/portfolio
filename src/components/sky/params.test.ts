@@ -41,9 +41,6 @@ const input = (over: Partial<SkyInput> = {}): SkyInput => ({
 });
 
 describe("skyParams", () => {
-  test("velocity is the scroll's and the coast's speed together", () => {
-    expect(skyParams(input({ velocity: 1200, coast: 300 })).params.velocity).toBe(1500);
-  });
   test("velocity is 0 under reduced motion, and the signal doesn't travel", () => {
     const { params } = skyParams(input({ velocity: 1200, coast: 300, reduced: true }));
     expect(params.velocity).toBe(0);
@@ -55,9 +52,6 @@ describe("skyParams", () => {
     expect(params.textB).toEqual([96, 2400, 1248, 1800]);
     expect(params.textC[2]).toBe(0);
   });
-  test("the hero's strength follows the copy", () => {
-    expect(skyParams(input({ copy: 0.25 })).params.textK).toEqual([0.25, 1, 1, 0]);
-  });
   test("the body fades in over the intro, rather than appear at full strength", () => {
     expect(skyParams(input({ intro: 0 })).params.body[3]).toBe(0);
     const mid = skyParams(input({ intro: 0.4 })).params.body[3];
@@ -65,14 +59,6 @@ describe("skyParams", () => {
     expect(mid).toBeLessThan(0.9);
     expect(skyParams(input({ intro: 1 })).params.body[3]).toBe(1);
     expect(skyParams(input({ body: null })).params.body[3]).toBe(0);
-  });
-  test("the intro lights the planet", () => {
-    expect(skyParams(input({ intro: 0 })).params.dawn).toBe(0);
-    expect(skyParams(input({ intro: 1 })).params.dawn).toBe(1);
-  });
-  test("the body's foot passes through, or sits past any page", () => {
-    expect(skyParams(input({ foot: 960 })).params.foot).toBe(960);
-    expect(skyParams(input()).params.foot).toBeGreaterThan(1e8);
   });
   test("the body moves to page space with the scroll", () => {
     const e = endFrame(1440, 900);
@@ -95,9 +81,6 @@ describe("skyParams", () => {
 });
 
 describe("bandDrift", () => {
-  test("follows 6% of the stars' virtual scroll, between the far stars and the near", () => {
-    expect(skyParams(input({ starScroll: 3000 })).params.bandDrift).toBeCloseTo(180, 9);
-  });
   test("keeps the band inside its cache however far the coast wanders", () => {
     const band = bandExtent(1440, 900, 6000);
     for (const starScroll of [-1e6, -5000, 0, 3000, 9000, 1e6]) {

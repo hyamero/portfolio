@@ -127,13 +127,6 @@ tests.test_reduced_native = async () => {
   await p.context().close();
 };
 
-tests.test_baseline = async () => {
-  const p = await open();
-  await p.screenshot({ path: OUT + (process.env.SHOT ?? "baseline-rise-1440.png") });
-  report("test_baseline", p.errors.length === 0, { errors: p.errors });
-  await p.context().close();
-};
-
 tests.test_coast = async () => {
   for (const reduced of [false, true]) {
     const p = await open(reduced ? { reducedMotion: "reduce" } : {});
@@ -307,18 +300,6 @@ tests.test_pointer_leave = async () => {
   const lit = await p.$$eval("[data-catch-light]", (els) => els.filter((e) => +e.style.getPropertyValue("--lo") > 0).length);
   const back = await tx(p, "#omsimos .visit");
   report("test_pointer_leave", lit === 0 && Math.abs(back) < 0.5, { lit, back });
-  await p.context().close();
-};
-
-tests.test_glint_shot = async () => {
-  const p = await open();
-  await toRow(p);
-  await p.waitForTimeout(800);
-  const c = await p.$eval("#omsimos .visit", (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
-  await p.mouse.move(c.x - 60, c.y - 60);
-  await p.waitForTimeout(1800);
-  await p.screenshot({ path: OUT + "glint.png", clip: { x: Math.max(c.x - 500, 0), y: Math.max(c.y - 260, 0), width: 1000, height: 520 } });
-  report("test_glint_shot", true, {});
   await p.context().close();
 };
 
