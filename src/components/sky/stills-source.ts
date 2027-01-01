@@ -80,10 +80,12 @@ function horizon(still: typeof WIDE | typeof NARROW): Still {
 
 export const STILLS: readonly Still[] = [planet(), horizon(WIDE), horizon(NARROW)];
 
-/** Every file the stills are rendered from, relative to the repo. */
+const repoPath = (file: string) => path.relative(ROOT, file).replaceAll(path.sep, "/");
+
+/** Every file the stills are rendered from, relative to the repo, with `/` on every OS: the paths are hashed. */
 export async function stillsFiles() {
   const { deps } = await resolveShader({ entry: STILLS_ENTRY });
-  return [...new Set([...deps, ...LIGHT])].map((file) => path.relative(ROOT, file)).sort();
+  return [...new Set([...deps, ...LIGHT])].map(repoPath).sort();
 }
 
 /** A SHA-256 of the stills' parameters and of every file they're rendered from. */
