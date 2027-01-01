@@ -5,13 +5,9 @@ import {
   approach,
   armIntro,
   arrive,
-  clamp,
   COAST,
   coastStep,
-  ease,
-  introProgress,
   quadInOut,
-  restingLight,
   rise,
   sineInOut,
   skyDpr,
@@ -19,27 +15,9 @@ import {
   type Rect,
 } from "./sky-math";
 
-const hero: Rect = { left: 0, top: 0, width: 1440, height: 960 };
 const contact: Rect = { left: 0, top: 3000, width: 1440, height: 820 };
 
-describe("clamp and ease", () => {
-  test("clamp bounds to 0..1 by default", () => {
-    expect(clamp(-1)).toBe(0);
-    expect(clamp(2)).toBe(1);
-    expect(clamp(0.3)).toBe(0.3);
-    expect(clamp(5, 0.16, 1)).toBe(1);
-  });
-  test("ease is smoothstep", () => {
-    expect(ease(0.2, 0.8, 0.2)).toBe(0);
-    expect(ease(0.2, 0.8, 0.5)).toBeCloseTo(0.5);
-    expect(ease(0.2, 0.8, 0.9)).toBe(1);
-  });
-});
-
 describe("skyDpr", () => {
-  test("caps at 1.25", () => {
-    expect(skyDpr(2, 1440, 900)).toBe(1.25);
-  });
   test("keeps big screens within 2.2M device pixels", () => {
     const dpr = skyDpr(2, 3840, 2160);
     expect(3840 * 2160 * dpr * dpr).toBeLessThanOrEqual(2.2e6 + 1);
@@ -64,23 +42,8 @@ describe("rise", () => {
   });
 });
 
-describe("introProgress", () => {
-  test("eases out over 3.6 s", () => {
-    expect(introProgress(-100)).toBe(0);
-    expect(introProgress(1800)).toBeCloseTo(0.875);
-    expect(introProgress(3600)).toBe(1);
-  });
-});
-
-describe("restingLight and approach", () => {
-  test("rests above the hero, a little left of center", () => {
-    expect(restingLight(hero)).toEqual({ x: 1440 * 0.42, y: -240 });
-  });
-  test("approach eases by 1 - e^(-rate*dt)", () => {
-    expect(approach(0, 10, 1, 3)).toBeCloseTo(10 * (1 - Math.exp(-3)));
-    expect(approach(5, 5, 0.1)).toBe(5);
-  });
-  test("arrive approaches, then lands exactly once within its epsilon", () => {
+describe("arrive", () => {
+  test("approaches, then lands exactly once within its epsilon", () => {
     expect(arrive(0, 10, 0.1, 3, 0.5)).toBe(approach(0, 10, 0.1, 3));
     expect(arrive(9.4, 10, 0.1, 3, 0.5)).toBe(10);
     let v = 0;

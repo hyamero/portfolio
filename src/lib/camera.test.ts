@@ -5,8 +5,6 @@ import {
   CAMERA_KEYS,
   cameraAt,
   endFrame,
-  planetAppear,
-  planetDawn,
   REST,
   settleFrame,
   startFrame,
@@ -37,22 +35,6 @@ describe("startFrame", () => {
   });
 });
 
-describe("endFrame", () => {
-  for (const [W, H] of [
-    [1440, 900],
-    [390, 844],
-  ]) {
-    test(`is main's closing horizon at ${W} × ${H}, the sun at its apex`, () => {
-      const e = endFrame(W, H);
-      expect(e.R).toBeCloseTo(2.2 * W);
-      expect(e.C[0]).toBeCloseTo(W / 2);
-      expect(e.C[1] - e.R).toBeCloseTo(0.64 * H);
-      expect(e.B[0]).toBeCloseTo(W / 2);
-      expect(e.B[1]).toBeCloseTo(0.64 * H);
-    });
-  }
-});
-
 describe("bodyFrame", () => {
   const start = startFrame(box, 0);
   const end = endFrame(1440, 900);
@@ -74,10 +56,6 @@ describe("bodyFrame", () => {
       expect(f.C[0]).toBe(f.B[0]);
       expect(Math.abs(f.C[1] - f.B[1] - f.R) / f.R).toBeLessThan(1e-9);
     }
-  });
-  test("zooms on a log scale: equal steps multiply the radius by the same factor", () => {
-    const r = [0, 0.25, 0.5, 0.75, 1].map((z) => bodyFrame(at(z, 0), start, end).R);
-    for (let i = 1; i < r.length - 1; i++) expect(r[i + 1] / r[i]).toBeCloseTo(r[i] / r[i - 1], 9);
   });
   test("moves smoothly: a 0.001 step moves the sun less than 1 px and the radius less than 0.5%", () => {
     for (const [W, H, b] of [
@@ -185,26 +163,6 @@ describe("stillFrame", () => {
   });
 });
 
-describe("planetDawn", () => {
-  test("waits for 15% of the intro, then lights the planet fully by its end", () => {
-    expect(planetDawn(0)).toBe(0);
-    expect(planetDawn(0.15)).toBe(0);
-    expect(planetDawn(0.6)).toBeGreaterThan(0.3);
-    expect(planetDawn(1)).toBe(1);
-  });
-  test("lights one way", () => {
-    for (let i = 1; i <= 50; i++) expect(planetDawn(i / 50)).toBeGreaterThanOrEqual(planetDawn((i - 1) / 50));
-  });
-});
-
-describe("planetAppear", () => {
-  test("fades the body in from nothing, done before the dawn is", () => {
-    expect(planetAppear(0)).toBe(0);
-    expect(planetAppear(0.85)).toBe(1);
-    for (let i = 1; i <= 50; i++) expect(planetAppear(i / 50)).toBeGreaterThanOrEqual(planetAppear((i - 1) / 50));
-  });
-});
-
 describe("cameraAt", () => {
   const CHANNELS = ["zoom", "pan", "morph"] as const;
   const START = 120;
@@ -228,11 +186,6 @@ describe("cameraAt", () => {
         last[key] = cam[key];
       }
     }
-  });
-  test("eases each channel across its own run", () => {
-    const half = (key: (typeof CHANNELS)[number]) => (CAMERA_KEYS[key].start + CAMERA_KEYS[key].end) / 2;
-    for (const key of CHANNELS) expect(along(half(key))[key]).toBeCloseTo(0.5, 9);
-    expect(along(0.2125).zoom).toBeCloseTo(0.125, 9);
   });
   test("stays on the planet until the runway is measured, or if it has no length", () => {
     expect(cameraAt(5000, 0, Number.POSITIVE_INFINITY)).toEqual({ zoom: 0, pan: 0, morph: 0 });

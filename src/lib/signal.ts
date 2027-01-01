@@ -1,4 +1,4 @@
-import { arrive, ease } from "./sky-math";
+import { arrive } from "./sky-math";
 
 /** How long a signal's pulse runs, s: its envelope lands at exactly 0 here (spec §5.6). */
 export const PULSE_S = 3.5;
@@ -15,10 +15,4 @@ export function liftStep(lift: number, target: number, dt: number, reduced: bool
 export function pulseAge(now: number, at: number) {
   const age = (now - at) / 1000;
   return age >= 0 && age < PULSE_S ? age : -1;
-}
-
-/** The pulse's strength at `age`, as air.wgsl draws it: e^(−1.4 age), cut to 0 between 2.5 and 3.5 s. */
-export function pulseEnvelope(age: number) {
-  if (age < 0 || age >= PULSE_S) return 0;
-  return Math.exp(-1.4 * age) * (1 - ease(2.5, PULSE_S, age));
 }

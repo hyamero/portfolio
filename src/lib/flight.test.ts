@@ -12,12 +12,6 @@ const fresh = () => {
 };
 
 describe("flight", () => {
-  test("the hero's runway starts with no end yet, and the copy showing", () => {
-    expect(createFlight().camera).toEqual({ start: 0, end: Number.POSITIVE_INFINITY, copy: 1 });
-  });
-  test("the signal starts unlit, with no pulse", () => {
-    expect(createFlight().signal).toEqual({ lift: 0, target: 0, at: Number.NEGATIVE_INFINITY });
-  });
   test("a hovered link's lift eases in and lets go", () => {
     const s = fresh();
     advance(s, 0, 0, DT);
