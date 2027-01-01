@@ -5,6 +5,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { prepareShader } from "@vgpu/wgsl/prepare";
 import { resolveShader } from "@vgpu/wgsl/runtime";
 import { effect, init, sampler, target } from "vgpu/node";
 
@@ -22,7 +23,7 @@ const gpu = await init({ adapter: "software" }).catch(() => {
   console.log("software renderer unavailable: rendering on the GPU");
   return init();
 });
-const stillsShader = (await resolveShader({ entry: STILLS_ENTRY })).wgsl;
+const stillsShader = prepareShader(await resolveShader({ entry: STILLS_ENTRY }), STILLS_ENTRY);
 
 async function render(still: Still) {
   const [w, h] = still.size;
@@ -54,7 +55,7 @@ async function starMatch() {
   const [W, H] = [1440, 900];
   const out = target(gpu, { size: [W, H], format: "rgba16float" });
   const unused = target(gpu, { size: [1, 1], format: "rgba16float" });
-  const shader = (await resolveShader({ entry: STAR_CHECK_ENTRY })).wgsl;
+  const shader = prepareShader(await resolveShader({ entry: STAR_CHECK_ENTRY }), STAR_CHECK_ENTRY);
   effect(gpu, shader, { set: { params: { resolution: [W, H], dpr: 1 }, milky: unused, milkySampler: sampler(gpu, {}) } }).draw(out);
   const px = await out.color.readFloats({ mipLevel: 0, region: "all" });
   const lum = (x: number, y: number) => {
